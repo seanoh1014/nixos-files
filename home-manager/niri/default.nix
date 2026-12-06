@@ -8,6 +8,28 @@ let
     ConditionEnvironment=XDG_SESSION_TYPE=x11
   '';
 
+  # Runs waybar, relaunching it if it crashes (e.g. when PipeWire restarts
+  # during a rebuild) or when the set of enabled outputs changes, since waybar
+  # doesn't add a bar to a monitor that reconnects (e.g. after the lid opens).
+  niriWaybar = pkgs.writeShellScript "niri-waybar" ''
+    outputs() {
+      ${pkgs.niri}/bin/niri msg --json outputs 2>/dev/null |
+        ${pkgs.jq}/bin/jq -r '.[] | select(.logical) | .name' | sort
+    }
+    waybar & pid=$!
+    prev=$(outputs)
+    while sleep 2; do
+      cur=$(outputs)
+      [ -n "$cur" ] || continue
+      if [ "$cur" != "$prev" ] || ! kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null
+        wait "$pid" 2>/dev/null
+        waybar & pid=$!
+        prev=$cur
+      fi
+    done
+  '';
+
   # Shows the image picked in the swayimg gallery in place of the wave.
   niriWallpaper = pkgs.writeShellScriptBin "niri-wallpaper" ''
     set -eu
@@ -464,8 +486,7 @@ in
           open-focused false
       }
 
-      // Relaunch waybar if it crashes (e.g. when PipeWire restarts during a rebuild).
-      spawn-sh-at-startup "while true; do waybar; sleep 1; done"
+      spawn-at-startup "${niriWaybar}"
       spawn-at-startup "mako"
       spawn-sh-at-startup "${wave}"
       spawn-at-startup "${pkgs.swayidle}/bin/swayidle" "-w" "timeout" "300" "${niriLock}/bin/niri-lock &" "timeout" "600" "${pkgs.niri}/bin/niri msg action power-off-monitors" "resume" "${pkgs.niri}/bin/niri msg action power-on-monitors" "timeout" "900" "${niriAutoSuspend}/bin/niri-auto-suspend battery" "timeout" "1800" "${niriAutoSuspend}/bin/niri-auto-suspend ac" "before-sleep" "${niriLock}/bin/niri-lock & sleep 1"
