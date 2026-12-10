@@ -53,9 +53,6 @@
     }))
     mullvad-browser
 
-    # Crypto
-    eigenwallet
-
     # Command-line and system tools
     bubblewrap
     unzip
