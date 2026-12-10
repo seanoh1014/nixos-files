@@ -74,6 +74,8 @@
     keyd # `keyd bind` for play's per-window Caps/Ctrl remap
     git
     brightnessctl
+    # Codex must find its sandbox helper through a system-owned PATH entry.
+    bubblewrap
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
