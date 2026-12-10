@@ -129,6 +129,7 @@
 
     # Development
     codex
+    antigravity-cli
     claude-code
     pi-coding-agent
     inputs.codex-desktop-linux.packages.${pkgs.stdenv.hostPlatform.system}.codex-desktop-computer-use-ui
