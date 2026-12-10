@@ -45,18 +45,61 @@
      '';
   };
 
-  # Read by zathura-pdf-mupdf for EPUBs; overrides publisher styling that breaks layout
+  # Display-only EPUB styling; keep emphasis and heading sizes intact.
   xdg.configFile."zathura/epub.css".text = ''
-    body, p, div, span, li, td, blockquote {
+    @page { margin: 24pt !important; }
+    body {
       font-family: serif !important;
-      font-size: 1em !important;
-      line-height: 1.4 !important;
+      font-size: 10pt !important;
+      line-height: 1.5 !important;
+      text-align: left !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    div.margin { margin: 0 !important; }
+    p {
+      line-height: 1.5 !important;
+      text-align: left !important;
+      margin: 0 0 0.75em 0 !important;
+      text-indent: 0 !important;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: sans-serif !important;
+      line-height: 1.25 !important;
+      margin: 1.2em 0 0.5em 0 !important;
+      page-break-after: avoid !important;
+    }
+    /* This book exports headings as paragraphs rather than heading tags. */
+    p.Chapter-Start {
+      font-size: 1.8em !important;
+      font-weight: bold !important;
+      line-height: 1.2 !important;
+      text-decoration: none !important;
+      text-transform: none !important;
+      margin: 0 0 1em 0 !important;
+    }
+    p.Headings_heading-4, p.Headings_heading-4-after-3 {
+      font-size: 1.3em !important;
+      font-weight: bold !important;
+      line-height: 1.25 !important;
+      text-transform: none !important;
+      margin: 1.2em 0 0.5em 0 !important;
+    }
+    p.Headings_heading-5, p.Headings_heading-5-after-4 {
+      font-size: 1.1em !important;
+      font-weight: bold !important;
+      line-height: 1.3 !important;
+      margin: 1em 0 0.5em 0 !important;
+    }
+    ul, ol { margin: 0.4em 0 1em 0 !important; padding-left: 1.5em !important; }
+    li {
+      line-height: 1.45 !important;
+      margin: 0 0 0.3em 0 !important;
       text-align: left !important;
     }
-    body { margin: 0 !important; padding: 0.5em !important; }
-    p { margin: 0 0 0.6em 0 !important; text-indent: 0 !important; }
-    h1, h2, h3, h4, h5, h6 { font-family: sans-serif !important; line-height: 1.2 !important; }
-    img, svg, table { max-width: 100% !important; height: auto !important; }
+    p.Imageline { font-size: 1em !important; margin: 0.8em 0 !important; }
+    img, svg { max-width: 100% !important; height: auto !important; }
+    table { max-width: 100% !important; }
     pre, code { font-family: monospace !important; white-space: pre-wrap !important; }
   '';
 }
