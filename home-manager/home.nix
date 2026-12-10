@@ -32,6 +32,13 @@
 
   home.stateVersion = "22.11"; # Keep unchanged after initial setup.
 
+  # ChatGPT registers its browser bridge for Brave-Browser, while Brave Origin
+  # looks in a separate directory. Reuse the app-managed host registration so
+  # its executable path stays current when the ChatGPT plugin updates.
+  home.file.".config/BraveSoftware/Brave-Origin/NativeMessagingHosts/com.openai.codexextension.json".source =
+    config.lib.file.mkOutOfStoreSymlink
+      "${config.home.homeDirectory}/.config/BraveSoftware/Brave-Browser/NativeMessagingHosts/com.openai.codexextension.json";
+
   dconf.settings."org/gnome/desktop/interface".toolkit-accessibility = true;
 
   xdg.mimeApps = {
@@ -134,6 +141,18 @@
     inputs.claude-desktop.packages.${pkgs.stdenv.hostPlatform.system}.claude-desktop-fhs
     hugo
     nodejs
+    (writeShellApplication {
+      name = "rea-codex";
+      runtimeInputs = [
+        (import inputs.claude-code-nixpkgs {
+          system = pkgs.stdenv.hostPlatform.system;
+        }).nodejs_26
+        procps
+      ];
+      text = ''
+        exec npx --yes --ignore-scripts rea-agents@6.8.0 "$@"
+      '';
+    })
     libgcc
     gdb
     (python3.withPackages (ps: with ps; [
