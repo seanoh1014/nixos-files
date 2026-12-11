@@ -2,11 +2,11 @@
   "nodes": {
     "claude-code-nixpkgs": {
       "locked": {
-        "lastModified": 1796086024,
-        "narHash": "sha256-H9Jj/zwPhzOVdBKAcAX/CYqV2Wdz65/9XqySQ5anz64=",
+        "lastModified": 1796957501,
+        "narHash": "sha256-d4/6THd4hEoijs/YqKHsXLrTdO2tpjS+s6+ZOumfCaQ=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "449bd9904db687d89f27b69d7be1f89b307af2f9",
+        "rev": "5e3b8459941f6ca517a215c0e8d8a9e1bf7a4bd6",
         "type": "github"
       },
       "original": {

@@ -61,6 +61,7 @@
         config.allowUnfree = true;
         overlays = [
           (final: prev: {
+            antigravity-cli = claudeCodePkgs.antigravity-cli;
             # Preloads packages/no-agent-summary.js, which stops the agent_summary
             # timer (re-sends each background agent's transcript every ~30s).
             # Separate wrapper so the real binary keeps its .claude-wrapped name.
