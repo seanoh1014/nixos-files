@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 
 {
   # Niri stays independent from the existing X11/DWM configuration. Removing
@@ -10,6 +10,8 @@
 
   programs.ydotool.enable = true;
   programs.hyprlock.enable = true;
+  # hyprlock's module turns on hypridle, which has no config here and fails.
+  services.hypridle.enable = lib.mkForce false;
   services.gnome.at-spi2-core.enable = true;
   # uinput lets desktop-control-mcp create an absolute pointer for Claude.
   hardware.uinput.enable = true;
