@@ -20,6 +20,15 @@
   # Match the DWM session's setxkbmap + xcape behavior without X11 tools:
   # Caps Lock and Left Ctrl act as Control immediately, emit Escape when
   # tapped alone within 500 ms, and emit nothing after a longer solo hold.
+  # keyd re-emits keys from a virtual keyboard; mark it internal so libinput's
+  # disable-while-typing (dwt) pauses the touchpad.
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [keyd virtual keyboard]
+    MatchUdevType=keyboard
+    MatchName=keyd virtual keyboard
+    AttrKeyboardIntegration=internal
+  '';
+
   services.keyd = {
     enable = true;
     keyboards.default = {
