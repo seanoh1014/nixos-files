@@ -391,10 +391,9 @@ in
           }
 
           touchpad {
-              off
               tap
               natural-scroll
-              dwt
+              // dwt: with keyd, marking its keyboard internal left the touchpad dead
               accel-profile "flat"
               accel-speed 0.8
           }
