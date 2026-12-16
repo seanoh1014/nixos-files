@@ -391,6 +391,7 @@ in
           }
 
           touchpad {
+              off
               tap
               natural-scroll
               dwt
