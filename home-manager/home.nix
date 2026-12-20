@@ -8,6 +8,7 @@
     ./vscode.nix
     ./claude-desktop.nix
     ./games.nix
+    ./darkline.nix
     # ./hermes.nix
     ./niri # Comment out this line to remove all Niri user configuration.
     # ./dwm-session.nix # Uncomment this line to restore all DWM user configuration.
