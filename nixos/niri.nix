@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 {
   # Niri stays independent from the existing X11/DWM configuration. Removing
@@ -6,6 +6,18 @@
   programs.niri = {
     enable = true;
     useNautilus = false;
+    # libinput 1.33.0 aborts on palm/edge touches, taking niri down with it.
+    # Drop this once nixos-unstable has libinput 1.33.1.
+    package = pkgs.niri.override {
+      libinput = pkgs.libinput.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [
+          (pkgs.fetchpatch {
+            url = "https://gitlab.freedesktop.org/libinput/libinput/-/commit/f3260513.patch";
+            hash = "sha256-9WLlcDJe6ruNMbOICio3JdwpsO6/P63R2by52DMX4So=";
+          })
+        ];
+      });
+    };
   };
 
   programs.ydotool.enable = true;
