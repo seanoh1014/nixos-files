@@ -154,6 +154,7 @@
         exec npx --yes --ignore-scripts rea-agents@6.8.0 "$@"
       '';
     })
+    godot_4
     libgcc
     gdb
     (python3.withPackages (ps: with ps; [
