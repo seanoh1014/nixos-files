@@ -31,13 +31,16 @@ let
     # Steam AppID from the steamcmd manifest lets Proton apply game fixes.
     appid="$(ls "$dir"/steamapps/appmanifest_*.acf 2>/dev/null | grep -v _228980 | head -n1 | grep -o '[0-9]\+\.acf' | cut -d. -f1 || true)"
 
-    # Caps Lock and Ctrl behave normally only while a window of this game is
-    # focused. Caps Lock can't be untoggled once keyd's remap is back, so turn
-    # it off first.
-    keyd="/run/wrappers/bin/doas /run/current-system/sw/bin/keyd"
+    # Caps Lock and Ctrl lose their Esc-on-tap only while a window of this game
+    # is focused. In Godot games Caps Lock is a second Ctrl, elsewhere it is
+    # itself; it can't be untoggled once keyd's remap is back, so turn it off
+    # first.
+    caps=capslock
+    [ -z "$app_id" ] || caps=leftcontrol
+    keyd="/run/wrappers/bin/doas -n /run/current-system/sw/bin/keyd"
     niri=${pkgs.niri}/bin/niri
     jq=${pkgs.jq}/bin/jq
-    game_keys() { $keyd bind "capslock=capslock" "leftcontrol=leftcontrol" >/dev/null; }
+    game_keys() { $keyd bind "capslock=$caps" "leftcontrol=leftcontrol" >/dev/null; }
     normal_keys() {
       if grep -q 1 /sys/class/leds/*::capslock/brightness 2>/dev/null; then
         /run/current-system/sw/bin/ydotool key 58:1 58:0
@@ -61,7 +64,8 @@ let
     trap 'pkill -P $$; normal_keys' EXIT
 
     if [ -n "$app_id" ]; then
-      /run/current-system/sw/bin/gamemoderun godot --path "$dir"
+      # One GPU and no XIM server here: without these Godot warns about both.
+      DRI_PRIME=0 XMODIFIERS=@im=none /run/current-system/sw/bin/gamemoderun godot --path "$dir"
       exit
     fi
 

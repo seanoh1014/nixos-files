@@ -175,6 +175,12 @@
         users = [ "ohsean" ];
         noPass = true;
         cmd = "/run/current-system/sw/bin/keyd";
+        args = [ "bind" "capslock=leftcontrol" "leftcontrol=leftcontrol" ];
+      }
+      {
+        users = [ "ohsean" ];
+        noPass = true;
+        cmd = "/run/current-system/sw/bin/keyd";
         args = [ "bind" "reset" ];
       }];
     };
