@@ -82,7 +82,7 @@ in
         format-muted = "󰖁";
         format-icons.default = [ "󰕿" "󰖀" "󰕾" ];
         tooltip-format = "{desc}: {volume}%";
-        on-click = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
+        on-click = "niri-volume-wob mute";
       };
 
       battery = {

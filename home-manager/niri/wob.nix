@@ -12,6 +12,17 @@ let
         ;;
       mute)
         ${pkgs.wireplumber}/bin/wpctl set-mute "$sink" toggle
+        # The F1 LED follows the laptop's own sound card, so copy the mute
+        # state there for when the default output is Bluetooth.
+        case "$(${pkgs.wireplumber}/bin/wpctl get-volume "$sink")" in
+          *"[MUTED]"*) muted=1 ;;
+          *) muted=0 ;;
+        esac
+        ${pkgs.pulseaudio}/bin/pactl list short sinks \
+          | ${pkgs.gawk}/bin/awk '$2 ~ /^alsa_output.*__(Speaker|Headphones)__sink$/ { print $2 }' \
+          | while read -r card; do
+              ${pkgs.pulseaudio}/bin/pactl set-sink-mute "$card" "$muted"
+            done
         ;;
       up)
         ${pkgs.wireplumber}/bin/wpctl set-volume -l 1.0 "$sink" 5%+
