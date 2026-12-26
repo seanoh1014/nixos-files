@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
 let
-  # Launch a Windows game from ~/Games through Proton (umu-launcher).
+  # Launch a game from ~/Games: Windows games through Proton (umu-launcher),
+  # folders with a project.godot in Godot.
   # `play` opens a fuzzel picker; `play <name>` launches that folder directly.
   play = pkgs.writeShellScriptBin "play" ''
     set -eu
@@ -16,9 +17,16 @@ let
     dir="$games/$name"
     [ -d "$dir" ] || { echo "No game folder: $dir" >&2; exit 1; }
 
-    exe="$(find "$dir" -maxdepth 2 -iname '*.exe' \
-      ! -iname '*crash*' ! -iname 'unins*' ! -iname '*setup*' ! -iname '*redist*' | head -n1)"
-    [ -n "$exe" ] || { echo "No .exe found in $dir" >&2; exit 1; }
+    # Windows games are recognised by their path, Godot's windows by their app id.
+    exe=""
+    app_id=""
+    if [ -f "$dir/project.godot" ]; then
+      app_id="$(sed -n 's/^config\/name="\(.*\)"$/\1/p' "$dir/project.godot")"
+    else
+      exe="$(find "$dir" -maxdepth 2 -iname '*.exe' \
+        ! -iname '*crash*' ! -iname 'unins*' ! -iname '*setup*' ! -iname '*redist*' | head -n1)"
+      [ -n "$exe" ] || { echo "No .exe found in $dir" >&2; exit 1; }
+    fi
 
     # Steam AppID from the steamcmd manifest lets Proton apply game fixes.
     appid="$(ls "$dir"/steamapps/appmanifest_*.acf 2>/dev/null | grep -v _228980 | head -n1 | grep -o '[0-9]\+\.acf' | cut -d. -f1 || true)"
@@ -40,15 +48,22 @@ let
     $niri msg --json event-stream |
       $jq --unbuffered -r 'select(.WindowFocusChanged) | .WindowFocusChanged.id // "none"' |
       while read -r id; do
-        pid="$($niri msg --json windows | $jq -r ".[] | select(.id == ''${id/none/-1}) | .pid")"
-        if [ -n "$pid" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null |
-            grep -qiF "\\Games\\$name\\"; then
+        window="$($niri msg --json windows | $jq -c ".[] | select(.id == ''${id/none/-1})")"
+        pid="$(printf %s "$window" | $jq -r .pid)"
+        if { [ -n "$app_id" ] && [ "$(printf %s "$window" | $jq -r .app_id)" = "$app_id" ]; } ||
+            { [ -n "$exe" ] && [ -n "$pid" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null |
+              grep -qiF "\\Games\\$name\\"; }; then
           [ "$in_game" = 1 ] || { game_keys; in_game=1; }
         else
           [ "$in_game" = 0 ] || { normal_keys; in_game=0; }
         fi
       done &
     trap 'pkill -P $$; normal_keys' EXIT
+
+    if [ -n "$app_id" ]; then
+      /run/current-system/sw/bin/gamemoderun godot --path "$dir"
+      exit
+    fi
 
     # UMU-Proton ships without Wine's Wayland driver; GE-Proton has it, so
     # games run as native Wayland windows instead of through xwayland-satellite.
