@@ -49,7 +49,12 @@ let
     }
     in_game=0
     $niri msg --json event-stream |
-      $jq --unbuffered -r 'select(.WindowFocusChanged) | .WindowFocusChanged.id // "none"' |
+      $jq --unbuffered -r '
+        # A window that opens or changes its title as it gets the focus is
+        # only reported as changed, without a WindowFocusChanged.
+        if .WindowFocusChanged then .WindowFocusChanged.id // "none"
+        else (.WindowOpenedOrChanged.window, .WindowsChanged.windows[]?) |
+          select(.is_focused?) | .id end' |
       while read -r id; do
         window="$($niri msg --json windows | $jq -c ".[] | select(.id == ''${id/none/-1})")"
         pid="$(printf %s "$window" | $jq -r .pid)"
